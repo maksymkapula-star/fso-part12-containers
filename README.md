@@ -29,4 +29,4 @@ docker compose -f docker-compose.dev.yml up
 
 ## My own app (exercises 12.22–12.23)
 
-<ADD LINK TO YOUR FULL STACK APP REPOSITORY>
+The containerized setup is in [my-app](my-app). The app itself is the Pokedex: https://github.com/maksymkapula-star/fso-part11-pokedex
