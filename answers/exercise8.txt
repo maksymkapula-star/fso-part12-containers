@@ -1,0 +1,58 @@
+$ docker compose -f docker-compose.dev.yml ps
+NAME                    IMAGE              COMMAND                  SERVICE   CREATED              STATUS              PORTS
+todo-backend-mongo-1    mongo              "docker-entrypoint.s…"   mongo     About a minute ago   Up About a minute   0.0.0.0:3456->27017/tcp, [::]:3456->27017/tcp
+todo-backend-redis-1    redis              "docker-entrypoint.s…"   redis     About a minute ago   Up About a minute   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+todo-backend-server-1   todo-backend-dev   "docker-entrypoint.s…"   server    About a minute ago   Up About a minute   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+
+$ docker exec b757b8450673 mongosh -u root -p example --quiet --authenticationDatabase admin the_database --eval "db.adminCommand({ listDatabases: 1 }).databases.map(d => d.name)"
+[ 'admin', 'config', 'local', 'the_database' ]
+$ docker exec b757b8450673 mongosh -u root -p example --quiet --authenticationDatabase admin the_database --eval "db.getCollectionNames()"
+[ 'todos' ]
+$ docker exec b757b8450673 mongosh -u root -p example --quiet --authenticationDatabase admin the_database --eval "db.todos.find({})"
+[
+  {
+    _id: ObjectId('6b168108db65174686bf7332'),
+    text: 'Write code',
+    done: true
+  },
+  {
+    _id: ObjectId('6b168108db65174686bf7333'),
+    text: 'Learn about containers',
+    done: false
+  },
+  {
+    _id: ObjectId('6b16813afe80213672a717df'),
+    text: 'Increase the number of tools in my tool belt',
+    done: false
+  }
+]
+$ docker exec b757b8450673 mongosh -u root -p example --quiet --authenticationDatabase admin the_database --eval "db.todos.insertOne({ text: 'Add a todo from the Mongo CLI', done: false })"
+{
+  acknowledged: true,
+  insertedId: ObjectId('6b16814aec86145a91055b77')
+}
+$ docker exec b757b8450673 mongosh -u root -p example --quiet --authenticationDatabase admin the_database --eval "db.todos.find({})"
+[
+  {
+    _id: ObjectId('6b168108db65174686bf7332'),
+    text: 'Write code',
+    done: true
+  },
+  {
+    _id: ObjectId('6b168108db65174686bf7333'),
+    text: 'Learn about containers',
+    done: false
+  },
+  {
+    _id: ObjectId('6b16813afe80213672a717df'),
+    text: 'Increase the number of tools in my tool belt',
+    done: false
+  },
+  {
+    _id: ObjectId('6b16814aec86145a91055b77'),
+    text: 'Add a todo from the Mongo CLI',
+    done: false
+  }
+]
+$ curl http://localhost:3000/todos
+[{"_id":"6b168108db65174686bf7332","text":"Write code","done":true},{"_id":"6b168108db65174686bf7333","text":"Learn about containers","done":false},{"_id":"6b16813afe80213672a717df","text":"Increase the number of tools in my tool belt","done":false},{"_id":"6b16814aec86145a91055b77","text":"Add a todo from the Mongo CLI","done":false}]
